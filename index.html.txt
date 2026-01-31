@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CRT Logistics Panel</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #0b1020;
+      color: #f5f5f5;
+    }
+    header {
+      padding: 16px 24px;
+      background: #141a33;
+      border-bottom: 1px solid #252b4a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    header span {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    main {
+      padding: 16px 24px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    h2 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c3d4ff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .card {
+      background: #141a33;
+      border-radius: 10px;
+      padding: 16px 18px 18px;
+      border: 1px solid #252b4a;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9fb3ff;
+    }
+    .small {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #c3d4ff;
+    }
+    input, select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #2c355a;
+      background: #0b1020;
+      color: #f5f5f5;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #4c7dff;
+      box-shadow: 0 0 0 1px #4c7dff33;
+    }
+    button {
+      margin-top: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4c7dff, #7f5dff);
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    button.secondary {
+      background: #252b4a;
+      color: #d5ddff;
+      margin-left: 6px;
+    }
+    button.danger {
+      background: #b02b3a;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+    .stat-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #0b1020;
+      border: 1px solid #252b4a;
+      opacity: 0.9;
+    }
+    .stat-pill span {
+      opacity: 0.7;
+      margin-right: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #252b4a;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9fb3ff;
+      background: #10162b;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tr:nth-child(even) td {
+      background: #10162b;
+    }
+    .status-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: inline-block;
+    }
+    .status-available { background: #12351f; color: #9ff7b5; }
+    .status-out { background: #3a2410; color: #ffd29f; }
+    .status-repair { background: #3a141b; color: #ff9fb3; }
+    .status-reserved { background: #12263a; color: #9fc7ff; }
+    .tag {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .actions button {
+      font-size: 11px;
+      padding: 4px 8px;
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+    .filters select, .filters input {
+      max-width: 180px;
+    }
+    .muted {
+      opacity: 0.7;
+      font-size: 11px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #252b4a;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .scroll {
+      max-height: 420px;
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid #252b4a;
+    }
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CRT Logistics Panel</h1>
+      <span>Field gear • Checkouts • Readiness</span>
+    </div>
+    <div>
+      <span class="badge">Local Only • Data saved in this browser</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- LEFT: ADD / EDIT / QUICK ACTIONS -->
+      <section class="card">
+        <h3>Add / Update Equipment</h3>
+        <div class="small">Use this panel to register new gear or update existing items.</div>
+
+        <label for="itemName">Item name</label>
+        <input id="itemName" placeholder="e.g. Alpha-1 Gel Blaster" />
+
+        <label for="itemType">Category</label>
+        <select id="itemType">
+          <option value="Blaster">Blaster</option>
+          <option value="Radio">Radio</option>
+          <option value="Safety Gear">Safety Gear</option>
+          <option value="Marker / Cone">Marker / Cone</option>
+          <option value="Battery / Charger">Battery / Charger</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label for="itemId">ID / Tag</label>
+        <input id="itemId" placeholder="e.g. BL-01, R-03, etc." />
+
+        <label for="itemLocation">Storage location</label>
+        <input id="itemLocation" placeholder="e.g. Locker A, Bin 2" />
+
+        <label for="itemCondition">Condition</label>
+        <select id="itemCondition">
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+          <option value="Needs Attention">Needs Attention</option>
+        </select>
+
+        <button id="addItemBtn">Save / Add Item</button>
+        <button id="clearFormBtn" class="secondary">Clear form</button>
+
+        <hr style="margin:16px 0;border-color:#252b4a;" />
+
+        <h3>Quick Loadout Snapshot</h3>
+        <div class="small">Use this as a mental checklist before a drill.</div>
+        <ul class="small">
+          <li>Patrol leaders: radios, blaster, vest, spare battery.</li>
+          <li>Standard members: blaster, eye protection, vest.</li>
+          <li>Field kit: cones, tape, spare radios, med-style pouch (training only).</li>
+        </ul>
+        <div class="footer-note">
+          Tip: You can duplicate this file and keep separate panels for different teams or seasons.
+        </div>
+      </section>
+
+      <!-- RIGHT: INVENTORY TABLE -->
+      <section class="card">
+        <h3>Inventory & Status</h3>
+        <div class="small">Track what’s available, checked out, or in repair.</div>
+
+        <div class="stats">
+          <div class="stat-pill"><span>Total:</span><strong id="statTotal">0</strong></div>
+          <div class="stat-pill"><span>Available:</span><strong id="statAvailable">0</strong></div>
+          <div class="stat-pill"><span>Checked out:</span><strong id="statOut">0</strong></div>
+          <div class="stat-pill"><span>Repair:</span><strong id="statRepair">0</strong></div>
+        </div>
+
+        <div class="filters">
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option value="Available">Available</option>
+            <option value="Checked Out">Checked Out</option>
+            <option value="Repair">Repair</option>
+          </select>
+          <select id="filterType">
+            <option value="">All categories</option>
+            <option value="Blaster">Blaster</option>
+            <option value="Radio">Radio</option>
+            <option value="Safety Gear">Safety Gear</option>
+            <option value="Marker / Cone">Marker / Cone</option>
+            <option value="Battery / Charger">Battery / Charger</option>
+            <option value="Other">Other</option>
+          </select>
+          <input id="filterSearch" placeholder="Search name / ID / location" />
+        </div>
+
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th>ID</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Condition</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="footer-note">
+          All changes are saved automatically in this browser. To reset everything, clear your browser’s local storage for this page.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // --- Data handling ---
+    const STORAGE_KEY = "crt_logistics_inventory_v1";
+
+    function loadInventory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("Failed to load inventory", e);
+        return [];
+      }
+    }
+
+    function saveInventory(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    let inventory = loadInventory();
+    let editingId = null;
+
+    // --- DOM elements ---
+    const itemNameEl = document.getElementById("itemName");
+    const itemTypeEl = document.getElementById("itemType");
+    const itemIdEl = document.getElementById("itemId");
+    const itemLocationEl = document.getElementById("itemLocation");
+    const itemConditionEl = document.getElementById("itemCondition");
+    const addItemBtn = document.getElementById("addItemBtn");
+    const clearFormBtn = document.getElementById("clearFormBtn");
+
+    const inventoryBody = document.getElementById("inventoryBody");
+    const statTotal = document.getElementById("statTotal");
+    const statAvailable = document.getElementById("statAvailable");
+    const statOut = document.getElementById("statOut");
+    const statRepair = document.getElementById("statRepair");
+
+    const filterStatusEl = document.getElementById("filterStatus");
+    const filterTypeEl = document.getElementById("filterType");
+    const filterSearchEl = document.getElementById("filterSearch");
+
+    // --- Helpers ---
+    function createId() {
+      return "itm_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function clearForm() {
+      editingId = null;
+      itemNameEl.value = "";
+      itemTypeEl.value = "Blaster";
+      itemIdEl.value = "";
+      itemLocationEl.value = "";
+      itemConditionEl.value = "Good";
+      addItemBtn.textContent = "Save / Add Item";
+    }
+
+    function statusClass(status) {
+      if (status === "Available") return "status-available";
+      if (status === "Checked Out") return "status-out";
+      if (status === "Repair") return "status-repair";
+      if (status === "Reserved") return "status-reserved";
+      return "";
+    }
+
+    function renderInventory() {
+      const statusFilter = filterStatusEl.value;
+      const typeFilter = filterTypeEl.value;
+      const search = filterSearchEl.value.trim().toLowerCase();
+
+      inventoryBody.innerHTML = "";
+
+      let total = 0, available = 0, out = 0, repair = 0;
+
+      inventory.forEach(item => {
+        total++;
+        if (item.status === "Available") available++;
+        if (item.status === "Checked Out") out++;
+        if (item.status === "Repair") repair++;
+
+        if (statusFilter && item.status !== statusFilter) return;
+        if (typeFilter && item.type !== typeFilter) return;
+
+        const textBlob = (item.name + " " + item.id + " " + item.location).toLowerCase();
+        if (search && !textBlob.includes(search)) return;
+
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.textContent = item.name || "(Unnamed)";
+        tr.appendChild(tdName);
+
+        const tdType = document.createElement("td");
+        tdType.textContent = item.type || "";
+        tr.appendChild(tdType);
+
+        const tdId = document.createElement("td");
+        tdId.textContent = item.id || "";
+        tr.appendChild(tdId);
+
+        const tdStatus = document.createElement("td");
+        const spanStatus = document.createElement("span");
+        spanStatus.textContent = item.status || "Available";
+        spanStatus.className = "status-pill " + statusClass(item.status);
+        tdStatus.appendChild(spanStatus);
+        tr.appendChild(tdStatus);
+
+        const tdLoc = document.createElement("td");
+        tdLoc.textContent = item.location || "";
+        tr.appendChild(tdLoc);
+
+        const tdCond = document.createElement("td");
+        tdCond.textContent = item.condition || "";
+        tr.appendChild(tdCond);
+
+        const tdActions = document.createElement("td");
+        tdActions.className = "actions";
+
+        const btnCheckout = document.createElement("button");
+        btnCheckout.textContent = item.status === "Checked Out" ? "Return" : "Check out";
+        btnCheckout.className = "secondary";
+        btnCheckout.onclick = () => {
+          item.status = item.status === "Checked Out" ? "Available" : "Checked Out";
+          saveInventory(inventory);
+          renderInventory();
+        };
+        tdActions.appendChild(btnCheckout);
+
+        const btnRepair = document.createElement("button");
+        btnRepair.textContent = item.status === "Repair" ? "Mark ready" : "Repair";
+        btnRepair.className = "secondary";
+        btnRepair.onclick = () => {
+          item.status = item.status === "Repair" ? "Available" : "Repair";
+          saveInventory(inventory);
+          renderInventory();
+        };
+        tdActions.appendChild(btnRepair);
+
+        const btnEdit = document.createElement("button");
+        btnEdit.textContent = "Edit";
+        btnEdit.onclick = () => {
+          editingId = item._id;
+          itemNameEl.value = item.name;
+          itemTypeEl.value = item.type;
+          itemIdEl.value = item.id;
+          itemLocationEl.value = item.location;
+          itemConditionEl.value = item.condition;
+          addItemBtn.textContent = "Update Item";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        tdActions.appendChild(btnEdit);
+
+        const btnDelete = document.createElement("button");
+        btnDelete.textContent = "Delete";
+        btnDelete.className = "danger";
+        btnDelete.onclick = () => {
+          if (!confirm("Remove this item from inventory?")) return;
+          inventory = inventory.filter(x => x._id !== item._id);
+          saveInventory(inventory);
+          renderInventory();
+        };
+        tdActions.appendChild(btnDelete);
+
+        tr.appendChild(tdActions);
+        inventoryBody.appendChild(tr);
+      });
+
+      statTotal.textContent = total;
+      statAvailable.textContent = available;
+      statOut.textContent = out;
+      statRepair.textContent = repair;
+    }
+
+    // --- Event listeners ---
+    addItemBtn.addEventListener("click", () => {
+      const name = itemNameEl.value.trim();
+      const type = itemTypeEl.value;
+      const id = itemIdEl.value.trim();
+      const location = itemLocationEl.value.trim();
+      const condition = itemConditionEl.value;
+
+      if (!name && !id) {
+        alert("At least give the item a name or an ID tag.");
+        return;
+      }
+
+      if (editingId) {
+        const idx = inventory.findIndex(i => i._id === editingId);
+        if (idx !== -1) {
+          inventory[idx].name = name;
+          inventory[idx].type = type;
+          inventory[idx].id = id;
+          inventory[idx].location = location;
+          inventory[idx].condition = condition;
+        }
+      } else {
+        inventory.push({
+          _id: createId(),
+          name,
+          type,
+          id,
+          location,
+          condition,
+          status: "Available"
+        });
+      }
+
+      saveInventory(inventory);
+      clearForm();
+      renderInventory();
+    });
+
+    clearFormBtn.addEventListener("click", clearForm);
+    filterStatusEl.addEventListener("change", renderInventory);
+    filterTypeEl.addEventListener("change", renderInventory);
+    filterSearchEl.addEventListener("input", renderInventory);
+
+    // --- Initial render ---
+    renderInventory();
+  </script>
+</body>
+</html>
